@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151515">
+<title>开源项目 · esahhk</title>
+<meta name="description" content="esahhk 的开源项目：Nightcord、The Spare、路过十七处、熊猫骑行和神人小文案。">
+
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+<style>
+  :root {
+    color-scheme: dark;
+    --surface-1: #151515;
+    --surface-2: #1a1a19;
+    --surface-3: #20201f;
+    --clay: #d97757;
+    --sky: #6ea8d8;
+    --mint: #7fc4a3;
+    --gold: #e0b45c;
+    --nightcord: #cf9bd4;
+    --text-primary: #f2f0e8;
+    --text-secondary: #b8b6ac;
+    --text-muted: #8f8e85;
+    --border: hsla(0, 0%, 100%, 0.09);
+    --border-strong: hsla(0, 0%, 100%, 0.18);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  ul { margin: 0; }
+
+  ul { padding: 0; list-style: none; }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible {
+    outline: 2px solid rgba(110, 168, 216, 0.8);
+    outline-offset: 3px;
+  }
+
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  ::selection {
+    background: rgba(217, 119, 87, 0.35);
+    color: #ffffff;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--text-primary);
+    color: var(--surface-1);
+    font-size: 0.875rem;
+    transform: translateY(-160%);
+    transition: transform 0.18s ease;
+  }
+
+  .skip-link:focus { transform: translateY(0); }
+
+  /* 页头 */
+  .site-header {
+    position: relative;
+    padding: 104px 24px 66px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse 80% 120% at 50% 0%, rgba(217, 119, 87, 0.10), transparent 70%);
+  }
+
+  .profile-link {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+  }
+
+  .profile-link:hover {
+    border-color: rgba(110, 168, 216, 0.55);
+    background: rgba(110, 168, 216, 0.08);
+    color: var(--sky);
+  }
+
+  .profile-link:active { transform: scale(0.96); }
+
+  .profile-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .site-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 7vw, 3.375rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    text-indent: 0.05em;
+    color: #ffffff;
+  }
+
+  .owner {
+    margin-top: 12px;
+    color: var(--clay);
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+  }
+
+  .site-intro {
+    margin-top: 18px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  main {
+    padding-top: 48px;
+    padding-bottom: 12px;
+  }
+
+  /* Nightcord 单独占一组，网页版和客户端并排 */
+  .nightcord {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse 62% 90% at 0% 0%, rgba(142, 67, 144, 0.19), transparent 72%),
+      linear-gradient(140deg, #1d1c1c 0%, var(--surface-2) 58%, var(--surface-2) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .nc-head { padding: 28px 30px 26px; }
+
+  .nc-identity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .nc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 5px 16px rgba(0, 0, 0, 0.32);
+  }
+
+  .nc-kicker {
+    margin-bottom: 2px;
+    color: var(--nightcord);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+
+  .nc-head h2 {
+    font-family: var(--serif);
+    font-size: 1.875rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .nc-blurb {
+    max-width: 52ch;
+    margin-top: 15px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .nc-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+  }
+
+  .nc-part {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 30px 22px;
+    transition: background 0.18s ease;
+  }
+
+  .nc-part:hover { background: rgba(255, 255, 255, 0.026); }
+
+  .nc-part + .nc-part { border-left: 1px solid var(--border); }
+
+  .nc-repo {
+    margin-bottom: 6px;
+    color: var(--nightcord);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+
+  .nc-title {
+    font-family: var(--serif);
+    font-size: 1.4375rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .nc-title a {
+    color: var(--text-primary);
+    transition: color 0.18s ease;
+  }
+
+  .nc-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .nc-part:hover .nc-title a { color: var(--nightcord); }
+
+  .nc-desc {
+    flex: 1;
+    margin: 8px 0 18px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.8;
+  }
+
+  .nc-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .nc-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--nightcord);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+
+  .nc-go svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.18s ease;
+  }
+
+  .nc-part:hover .nc-go svg { transform: translateX(3px); }
+
+  .source-link {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition: color 0.18s ease, background 0.18s ease;
+  }
+
+  .source-link:hover {
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text-primary);
+  }
+
+  .source-link svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0.8;
+  }
+
+  /* 其余项目：按条排，不做一堆一样的卡片 */
+  .more { padding-top: 54px; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--mint);
+  }
+
+  .section-title::before {
+    content: "";
+    width: 3px;
+    height: 15px;
+    margin-right: 11px;
+    border-radius: 2px;
+    background: var(--mint);
+  }
+
+  .section-count {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .project-list { border-top: 1px solid var(--border); }
+
+  .project {
+    --accent: var(--mint);
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 12px;
+    padding: 26px 8px 26px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .project::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 25px;
+    bottom: 25px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transform: scaleY(0.45);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .project:hover::before,
+  .project:has(.project-title a:focus-visible)::before {
+    opacity: 0.85;
+    transform: none;
+  }
+
+  .project-num {
+    padding-top: 5px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+
+  .project-body { min-width: 0; }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    margin-bottom: 3px;
+    font-size: 0.6875rem;
+    line-height: 1.6;
+  }
+
+  .project-repo {
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    letter-spacing: 0.01em;
+  }
+
+  .project-role { color: var(--text-muted); }
+
+  .project-role::before {
+    content: "·";
+    margin-right: 8px;
+    opacity: 0.75;
+  }
+
+  .project-title {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+
+  .project-title a {
+    color: var(--text-primary);
+    transition: color 0.18s ease;
+  }
+
+  .project-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .project-title a:hover { color: var(--accent); }
+
+  .project-desc {
+    max-width: 60ch;
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.8;
+  }
+
+  .project-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    transition: color 0.18s ease;
+  }
+
+  .project-go svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.18s ease;
+  }
+
+  .project:has(.project-title a:hover) .project-go,
+  .project:has(.project-title a:focus-visible) .project-go { color: var(--accent); }
+
+  .project:has(.project-title a:hover) .project-go svg,
+  .project:has(.project-title a:focus-visible) .project-go svg { transform: translateX(3px); }
+
+  .project .source-link {
+    margin-top: 12px;
+    margin-right: -6px;
+  }
+
+  /* 页脚 */
+  .site-footer { padding: 18px 24px 44px; }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 8px;
+    margin-right: -8px;
+    color: var(--text-muted);
+    transition: color 0.18s ease;
+  }
+
+  .back-top:hover { color: var(--text-secondary); }
+
+  .back-top svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  @media (max-width: 680px) {
+    .wrap { padding: 0 20px; }
+
+    .site-header { padding: 84px 20px 52px; }
+
+    .profile-link {
+      top: 12px;
+      right: 14px;
+      padding: 0 13px;
+    }
+
+    .site-title { font-size: 2.5rem; }
+    .site-intro { margin-top: 16px; }
+
+    main { padding-top: 36px; }
+
+    .nightcord { border-radius: 16px; }
+
+    .nc-head { padding: 24px 22px 22px; }
+
+    .nc-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .nc-head h2 { font-size: 1.625rem; }
+
+    .nc-parts { grid-template-columns: minmax(0, 1fr); }
+
+    .nc-part { padding: 22px 22px 18px; }
+
+    .nc-part + .nc-part {
+      border-top: 1px solid var(--border);
+      border-left: 0;
+    }
+
+    .more { padding-top: 42px; }
+
+    .project {
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      column-gap: 8px;
+      padding: 24px 2px 24px 14px;
+    }
+
+    .project-title { font-size: 1.375rem; }
+    .project-desc { font-size: 0.9rem; }
+
+    .project .source-link {
+      margin-right: -6px;
+      padding: 0 9px;
+    }
+
+    .site-footer { padding: 16px 20px 36px; }
+  }
+
+  @media (max-width: 350px) {
+    .project {
+      grid-template-columns: 24px minmax(0, 1fr);
+      row-gap: 2px;
+    }
+
+    .project .source-link {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+      margin: -8px 0 -10px -9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+
+<a class="skip-link" href="#projects">跳到项目</a>
+
+<header class="site-header">
+  <a class="profile-link" href="https://github.com/esahhk" target="_blank" rel="noopener" aria-label="esahhk 的 GitHub（在新标签页打开）">
+    GitHub
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <div class="wrap">
+    <h1 class="site-title">开源项目</h1>
+    <p class="owner">by esahhk</p>
+    <p class="site-intro">自己写的一些网页和小东西。<br>点名字打开，源码在 GitHub。</p>
+  </div>
+</header>
+
+<main class="wrap" id="projects">
+  <section class="nightcord" aria-labelledby="nightcord-heading">
+    <div class="nc-head">
+      <div class="nc-identity">
+        <img class="nc-icon" src="favicon.svg" width="48" height="48" alt="">
+        <div>
+          <p class="nc-kicker">01 / 同人企划</p>
+          <h2 id="nightcord-heading">Nightcord</h2>
+        </div>
+      </div>
+      <p class="nc-blurb">《25 时，Nightcord 见》的同人企划，分网页版和客户端。</p>
+    </div>
+
+    <div class="nc-parts">
+      <div class="nc-part">
+        <p class="nc-repo">nightcord_fan</p>
+        <h3 class="nc-title"><a href="https://nightcord.esahhk.xyz" target="_blank" rel="noopener" aria-label="打开 Nightcord 网页版（在新标签页打开）">网页版</a></h3>
+        <p class="nc-desc">可以像聊天一样写对话，挂上图片和音频，再按时间顺序放回去。</p>
+        <div class="nc-actions">
+          <span class="nc-go" aria-hidden="true">
+            打开网站
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <a class="source-link" href="https://github.com/esahhk/nightcord_fan" target="_blank" rel="noopener" aria-label="nightcord_fan 源码（GitHub，在新标签页打开）">
+            源码
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="nc-part">
+        <p class="nc-repo">nightcord-software</p>
+        <h3 class="nc-title"><a href="https://github.com/esahhk/nightcord-software/releases/latest" target="_blank" rel="noopener" aria-label="下载 Nightcord 客户端（GitHub Releases，在新标签页打开）">客户端</a></h3>
+        <p class="nc-desc">Android、iOS、Windows 和 Linux 的安装包，里面还是网页版那一套。</p>
+        <div class="nc-actions">
+          <span class="nc-go" aria-hidden="true">
+            下载客户端
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <a class="source-link" href="https://github.com/esahhk/nightcord-software" target="_blank" rel="noopener" aria-label="nightcord-software 源码（GitHub，在新标签页打开）">
+            源码
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="more" aria-labelledby="more-heading">
+    <div class="section-head">
+      <h2 class="section-title" id="more-heading">其他项目</h2>
+      <span class="section-count">4 个</span>
+    </div>
+
+    <ul class="project-list">
+      <li class="project" style="--accent: var(--gold)">
+        <span class="project-num" aria-hidden="true">02</span>
+        <div class="project-body">
+          <p class="project-meta"><span class="project-repo">spare</span><span class="project-role">英文故事</span></p>
+          <h3 class="project-title"><a href="https://spare.esahhk.xyz" target="_blank" rel="noopener" aria-label="打开 The Spare（在新标签页打开）">The Spare</a></h3>
+          <p class="project-desc">ChatGPT、Claude 和 DeepSeek 来到雪天小镇。十一节的英文故事。</p>
+          <span class="project-go" aria-hidden="true">
+            打开网站
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+        <a class="source-link" href="https://github.com/esahhk/spare" target="_blank" rel="noopener" aria-label="spare 源码（GitHub，在新标签页打开）">
+          源码
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+
+      <li class="project" style="--accent: var(--sky)">
+        <span class="project-num" aria-hidden="true">03</span>
+        <div class="project-body">
+          <p class="project-meta"><span class="project-repo">seminiworld</span><span class="project-role">3D 漫游</span></p>
+          <h3 class="project-title"><a href="https://seminiworld.esahhk.xyz" target="_blank" rel="noopener" aria-label="打开 路过十七处（在新标签页打开）">路过十七处</a></h3>
+          <p class="project-desc">十六处能走进去看的 3D 地方，能捡东西，也能读几页字。</p>
+          <span class="project-go" aria-hidden="true">
+            打开网站
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+        <a class="source-link" href="https://github.com/esahhk/seminiworld" target="_blank" rel="noopener" aria-label="seminiworld 源码（GitHub，在新标签页打开）">
+          源码
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+
+      <li class="project" style="--accent: var(--mint)">
+        <span class="project-num" aria-hidden="true">04</span>
+        <div class="project-body">
+          <p class="project-meta"><span class="project-repo">xmcar</span><span class="project-role">小游戏</span></p>
+          <h3 class="project-title"><a href="https://xcar.esahhk.xyz" target="_blank" rel="noopener" aria-label="打开 熊猫骑行 · 竹林（在新标签页打开）">熊猫骑行 · 竹林</a></h3>
+          <p class="project-desc">熊猫在竹林里骑自行车。按住左右半屏减速和加速，长按还能冲刺。</p>
+          <span class="project-go" aria-hidden="true">
+            打开网站
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+        <a class="source-link" href="https://github.com/esahhk/xmcar" target="_blank" rel="noopener" aria-label="xmcar 源码（GitHub，在新标签页打开）">
+          源码
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+
+      <li class="project" style="--accent: var(--clay)">
+        <span class="project-num" aria-hidden="true">05</span>
+        <div class="project-body">
+          <p class="project-meta"><span class="project-repo">word</span><span class="project-role">文案集</span></p>
+          <h3 class="project-title"><a href="https://word.esahhk.xyz" target="_blank" rel="noopener" aria-label="打开 神人小文案（在新标签页打开）">神人小文案</a></h3>
+          <p class="project-desc">把见过的怪话和长文案收在一页里，从 wonderhoy 到 Six Seven。</p>
+          <span class="project-go" aria-hidden="true">
+            打开网站
+            <svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </div>
+        <a class="source-link" href="https://github.com/esahhk/word" target="_blank" rel="noopener" aria-label="word 源码（GitHub，在新标签页打开）">
+          源码
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>2026 by esahhk</p>
+    <a class="back-top" href="#top">
+      回到顶部
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4.5 6.5 8 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</footer>
+
+</body>
+</html>
